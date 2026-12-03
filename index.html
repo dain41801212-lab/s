@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세탁 SOS</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f8ff;color:#19334d;font-family:Arial,"Noto Sans KR",sans-serif}
+header{background:#168bd2;color:white;padding:25px 20px 22px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;font-size:13px;opacity:.9}
+main{max-width:650px;margin:auto;padding:18px 15px 100px}
+.welcome{background:white;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px #dceafa}
+.welcome h2{margin:0 0 8px;font-size:20px}
+.welcome p{margin:0;color:#71869b;font-size:14px;line-height:1.5}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu button{border:0;background:white;border-radius:17px;padding:19px 12px;text-align:left;min-height:112px;box-shadow:0 3px 12px #dceafa;color:#19334d;cursor:pointer}
+.menu .emoji{font-size:27px;display:block;margin-bottom:10px}
+.menu strong{font-size:15px}
+.menu small{display:block;color:#8294a5;margin-top:5px;font-size:12px}
+.page{display:none;background:white;border-radius:18px;padding:19px;margin-top:5px;box-shadow:0 3px 12px #dceafa}
+.page.active{display:block}
+.back{border:0;background:#e8f4ff;color:#168bd2;padding:9px 13px;border-radius:9px;font-weight:bold;margin-bottom:15px;cursor:pointer}
+h2{font-size:20px;margin:5px 0 17px}
+h3{font-size:16px;margin:18px 0 9px}
+label{display:block;font-size:14px;font-weight:bold;margin:14px 0 7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5e2ee;border-radius:10px;background:#fbfdff;font-size:14px;color:#19334d}
+textarea{min-height:85px;resize:vertical}
+button.primary{width:100%;background:#168bd2;color:white;border:0;border-radius:11px;padding:14px;font-size:15px;font-weight:bold;margin-top:17px;cursor:pointer}
+button.secondary{background:#e8f4ff;color:#168bd2;border:0;border-radius:10px;padding:11px;margin:5px 4px 5px 0;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.photoarea{border:2px dashed #b7d8f1;border-radius:14px;padding:18px;text-align:center;background:#f7fbff}
+.photoarea img{max-width:100%;max-height:230px;border-radius:10px;margin-top:12px}
+.photoarea button{margin:5px}
+.result{margin-top:17px;padding:16px;background:#f1f8ff;border-radius:13px;line-height:1.65;font-size:14px;white-space:normal}
+.result h3{color:#0879bf;margin-top:15px}
+.result ul,.result ol{padding-left:22px}
+.info{padding:12px;background:#f4f9fe;border-radius:10px;margin:8px 0;font-size:14px;line-height:1.6}
+.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 5px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 12px #dceafa;z-index:10}
+nav button{border:0;background:none;color:#71869b;font-size:12px;cursor:pointer}
+nav button span{display:block;font-size:20px;margin-bottom:3px}
+nav button.selected{color:#168bd2;font-weight:bold}
+.item{padding:13px 0;border-bottom:1px solid #e7eef5;line-height:1.5}
+.item strong{color:#168bd2}
+.notice{font-size:12px;color:#7a8fa3;line-height:1.5;margin-top:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🫧 세탁 SOS</h1>
+<p>세탁 고민, 이제 AI와 함께 해결해요!</p>
+</header>
+
+<main>
+
+<section id="home" class="active">
+<div class="welcome">
+<h2>오늘의 세탁도 걱정 없이!</h2>
+<p>얼룩 제거부터 소재별 세탁법까지<br>세탁 SOS에서 간편하게 확인해 보세요.</p>
+</div>
+
+<div class="menu">
+<button onclick="showPage('stain')"><span class="emoji">🧼</span><strong>AI 얼룩 제거</strong><small>사진으로 얼룩 분석하기</small></button>
+<button onclick="showPage('fabric')"><span class="emoji">👕</span><strong>소재별 세탁</strong><small>옷감에 맞는 세탁법</small></button>
+<button onclick="showPage('sort')"><span class="emoji">🧺</span><strong>세탁물 분류</strong><small>옷을 올바르게 나누기</small></button>
+<button onclick="showPage('symbol')"><span class="emoji">🏷️</span><strong>세탁 기호 해석</strong><small>옷 라벨 이해하기</small></button>
+<button onclick="showPage('logs')"><span class="emoji">📋</span><strong>세탁 기록</strong><small>나의 세탁 기록 확인</small></button>
+<button onclick="showPage('chat')"><span class="emoji">💬</span><strong>세탁 상담</strong><small>세탁 고민 해결하기</small></button>
+</div>
+</section>
+
+<section id="stain" class="page">
+<button class="back" onclick="showPage('home')">← 홈으로</button>
+<h2>🧼 AI 얼룩 제거 분석</h2>
+<p class="notice">얼룩 사진과 정보를 입력하면 AI가 맞춤 세탁 방법을 알려줘요.</p>
+
+<label>얼룩 사진</label>
+<div class="photoarea">
+<p>📷 얼룩이 묻은 부분을 촬영하거나 사진을 선택해 주세요.</p>
+<button class="secondary" onclick="document.getElementById('cameraInput').click()">📷 사진 촬영</button>
+<button class="secondary" onclick="document.getElementById('albumInput').click()">🖼️ 앨범에서 선택</button>
+<input id="cameraInput" type="file" accept="image/" capture="environment" class="hidden">
+<input id="albumInput" type="file" accept="image/" class="hidden">
+<img id="previewPhoto" class="hidden" alt="얼룩 사진 미리보기">
+</div>
+
+<label>얼룩 종류</label>
+<select id="stainType">
+<option value="">선택해 주세요</option>
+<option>커피</option><option>김치</option><option>음식물</option>
+<option>기름</option><option>화장품</option><option>잉크</option>
+<option>혈액</option><option>땀</option><option>흙</option><option>기타</option>
+</select>
+
+<label>직접 입력 (선택)</label>
+<input id="customStain" placeholder="예: 초콜릿, 립스틱 등">
+
+<label>옷의 소재</label>
+<select id="fabric">
+<option value="">선택해 주세요</option>
+<option>면</option><option>폴리에스터</option><option>울</option>
+<option>실크</option><option>데님</option><option>니트</option>
+<option>가죽</option><option>기타 / 잘 모르겠음</option>
+</select>
+
+<label>얼룩이 묻은 시간</label>
+<select id="age">
+<option>방금 묻었어요</option><option>몇 시간 지났어요</option>
+<option>하루 정도 지났어요</option><option>며칠 지났어요</option>
+<option>오래된 얼룩이에요</option>
+</select>
+
+<label>추가 설명 (선택)</label>
+<textarea id="extraNotes" placeholder="예: 흰색 티셔츠이고 얼룩이 앞부분에 있어요."></textarea>
+
+<button class="primary" id="analyzeBtn" onclick="analyzeStain()">✨ AI 얼룩 분석하기</button>
+<div id="stainResult"></div>
+</section>
+
+<section id="fabricPage" class="page">
+<button class="back" onclick="showPage('home')">← 홈으로</button>
+<h2>👕 소재별 세탁 방법</h2>
+<label>세탁할 옷의 소재를 선택하세요.</label>
+<select id="fabricChoice">
+<option value="">소재 선택</option><option>면</option><option>폴리에스터</option>
+<option>울</option><option>실크</option><option>니트</option><option>데님</option><option>가죽</option>
+</select>
+<button class="primary" onclick="fabricAdvice()">세탁 방법 확인하기</button>
+<div id="fabricResult" class="result hidden"></div>
+</section>
+
+<section id="sortPage" class="page">
+<button class="back" onclick="showPage('home')">← 홈으로</button>
+<h2>🧺 세탁물 분류</h2>
+<label>세탁물의 색상을 선택하세요.</label>
+<select id="colorChoice"><option>흰색</option><option>밝은 색</option><option>진한 색</option><option>검은색</option></select>
+<label>세탁물의 종류</label>
+<select id="kindChoice"><option>일반 의류</option><option>수건</option><option>속옷</option><option>청바지</option><option>침구류</option><option>니트</option></select>
+<button class="primary" onclick="sortAdvice()">분류 방법 확인하기</button>
+<div id="sortResult" class="result hidden"></div>
+</section>
+
+<section id="symbolPage" class="page">
+<button class="back" onclick="showPage('home')">← 홈으로</button>
+<h2>🏷️ 세탁 기호 해석</h2>
+<label>확인하고 싶은 세탁 기호를 선택하세요.</label>
+<select id="symbolChoice">
+<option value="wash">🪣 물통: 물세탁 가능</option>
+<option value="noWash">🚫 물통에 X: 물세탁 금지</option>
+<option value="30">30°: 30도 이하 물세탁</option>
+<option value="hand">🤚 손: 손세탁</option>
+<option value="bleach">△: 표백 가능 여부 확인</option>
+<option value="noBleach">△에 X: 표백 금지</option>
+<option value="dry">□: 건조 방법 확인</option>
+<option value="iron">♨️ 다리미: 다림질 가능</option>
+<option value="noIron">다리미에 X: 다림질 금지</option>
+<option value="dryclean">○: 전문 드라이클리닝</option>
+</select>
+<button class="primary" onclick="labelAdvice()">기호 해석하기</button>
+<div id="symbolResult" class="result hidden"></div>
+<p class="notice">실제 의류 라벨의 세부 기호와 점·선 개수에 따라 세탁 조건이 달라질 수 있어요.</p>
+</section>
+
+<section id="logsPage" class="page">
+<button class="back" onclick="showPage('home')">← 홈으로</button>
+<h2>📋 나의 세탁 기록</h2>
+
+<label>세탁 날짜</label>
+<input type="date" id="recordDate">
+
+<label>세탁한 옷이나 세탁물</label>
+<input type="text" id="recordItem" placeholder="예: 흰색 티셔츠, 청바지">
+
+<label>세탁 방법</label>
+<select id="recordMethod">
+<option value="">세탁 방법 선택</option>
+<option>손세탁</option>
+<option>세탁기 일반 코스</option>
+<option>세탁기 울 코스</option>
+<option>찬물 세탁</option>
+<option>드라이클리닝</option>
+<option>기타</option>
+</select>
+
+<label>세탁 메모</label>
+<textarea id="recordMemo" placeholder="예: 커피 얼룩을 제거한 후 세탁했어요."></textarea>
+
+<button class="primary" onclick="addManualRecord()">기록 저장하기</button>
+
+<h3>🗂️ 저장된 세탁 기록</h3>
+<div id="records"></div>
+<button class="secondary" onclick="clearRecords()">기록 전체 삭제</button>
+</section>
+
+<section id="chatPage" class="page">
+<button class="back" onclick="showPage('home')">← 홈으로</button>
+<h2>💬 세탁 상담</h2>
+<p class="notice">궁금한 세탁 상황을 입력하면 AI가 세탁 안내를 해줘요.</p>
+<label>세탁 고민을 입력하세요.</label>
+<textarea id="chatQuestion" placeholder="예: 흰 셔츠에 김치 국물이 묻었어요."></textarea>
+<button class="primary" id="chatBtn" onclick="chatAdvice()">상담하기</button>
+<div id="chatResult" class="result hidden"></div>
+</section>
+
+</main>
+
+<nav>
+<button class="selected" onclick="showPage('home',this)"><span>🏠</span>홈</button>
+<button onclick="showPage('stain',this)"><span>🧼</span>얼룩 제거</button>
+<button onclick="showPage('fabric',this)"><span>👕</span>소재별 세탁</button>
+<button onclick="showPage('logs',this)"><span>📋</span>세탁 기록</button>
+</nav>
+
+<script>
+// 새 AI 서버 주소
+const API_BASE = "https://remix-sos-6960.ai.studio";
+const API_URL = API_BASE + "/api/analyze-stain";
+const CHAT_URL = API_BASE + "/api/laundry-chat";
+
+let selectedImage = null;
+let selectedMime = "image/jpeg";
+
+function showPage(name,btn){
+ document.querySelectorAll("main>section").forEach(s=>{
+  s.classList.remove("active");
+  s.style.display="none";
+ });
+
+ const ids={
+  home:"home",
+  stain:"stain",
+  fabric:"fabricPage",
+  sort:"sortPage",
+  symbol:"symbolPage",
+  logs:"logsPage",
+  chat:"chatPage"
+ };
+
+ const page=document.getElementById(ids[name]||name);
+ page.style.display="block";
+ page.classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("selected"));
+ if(btn)btn.classList.add("selected");
+
+ if(name==="logs")showRecords();
+
+ window.scrollTo(0,0);
+}
+
+// 사진 입력
+function setupImageInput(id){
+ document.getElementById(id).addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+
+  try{
+   selectedImage=await compressImage(file);
+   selectedMime="image/jpeg";
+
+   const img=document.getElementById("previewPhoto");
+   img.src=selectedImage;
+   img.classList.remove("hidden");
+  }catch(error){
+   alert("사진을 불러오지 못했어요. 다른 사진을 선택해 주세요.");
+  }
+ });
+}
+
+setupImageInput("cameraInput");
+setupImageInput("albumInput");
+
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+   const img=new Image();
+
+   img.onload=()=>{
+    const canvas=document.createElement("canvas");
+    const scale=Math.min(1,1280/Math.max(img.width,img.height));
+
+    canvas.width=img.widthscale;
+    canvas.height=img.heightscale;
+
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL("image/jpeg",0.82));
+   };
+
+   img.onerror=reject;
+   img.src=reader.result;
+  };
+
+  reader.onerror=reject;
+  reader.readAsDataURL(file);
+ });
+}
+
+// 서버 응답 처리
+async function readServerResponse(response){
+ const text=await response.text();
+
+ let data;
+ try{
+  data=JSON.parse(text);
+ }catch(e){
+  throw new Error(
+   "서버 응답을 읽을 수 없어요. HTTP 상태: "+
+   response.status+" / "+text.slice(0,300)
+  );
+ }
+
+ if(!response.ok){
+  throw new Error(
+   "HTTP "+response.status+": "+
+   (data.error||data.message||text)
+  );
+ }
+
+ return data;
+}
+
+// AI 얼룩 분석
+async function analyzeStain(){
+ const stain=document.getElementById("stainType").value;
+ const custom=document.getElementById("customStain").value.trim();
+ const fabric=document.getElementById("fabric").value;
+ const age=document.getElementById("age").value;
+ const notes=document.getElementById("extraNotes").value.trim();
+
+ if(!selectedImage&&!stain&&!custom){
+  alert("얼룩 사진을 선택하거나 얼룩 종류를 입력해 주세요.");
+  return;
+ }
+
+ const btn=document.getElementById("analyzeBtn");
+ const result=document.getElementById("stainResult");
+
+ btn.disabled=true;
+ btn.textContent="AI가 분석하고 있어요...";
+ result.className="result";
+ result.innerHTML="🔍 사진과 입력 정보를 분석하고 있어요.<br>잠시만 기다려 주세요.";
+
+ try{
+  const body={
+   imageBase64:selectedImage?selectedImage.split(",")[1]:"",
+   imageMimeType:selectedMime,
+   stainType:custom||stain,
+   fabricType:fabric,
+   elapsedTime:age,
+   extraNotes:notes
+  };
+
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(body)
+  });
+
+  const data=await readServerResponse(response);
+  displayStainResult(data);
+
+ }catch(err){
+  result.innerHTML=
+   "⚠️ 분석 중 문제가 발생했어요.<br>"+
+   escapeHTML(err.message)+
+   "<br><br>서버 주소, 서버 실행 상태, API 경로와 인터넷 연결을 확인해 주세요.";
+ }finally{
+  btn.disabled=false;
+  btn.textContent="✨ AI 얼룩 분석하기";
+ }
+}
+
+function displayStainResult(d){
+ const result=document.getElementById("stainResult");
+
+ const steps=(d.steps||[]).map(s=>
+  `<li><b>${escapeHTML(s.title)}</b><br>${escapeHTML(s.description)}<br><small>${escapeHTML(s.duration||"")}</small></li>`
+ ).join("");
+
+ const warnings=(d.warnings||[]).map(w=>
+  `<li>${escapeHTML(w)}</li>`
+ ).join("");
+
+ result.className="result";
+
+ result.innerHTML=`
+ <h3>🔎 얼룩 분석 결과</h3>
+ <p>${escapeHTML(d.identifiedStain||"분석 결과")}</p>
+
+ <div class="info">
+ <b>옷감 특징</b><br>${escapeHTML(d.detectedFabricNote||"")}
+ </div>
+
+ <div class="info">
+ <b>긴급도</b> : ${escapeHTML(d.urgencyLevel||"")}<br>
+ <b>추천 물 온도</b> : ${escapeHTML(d.waterTemp||"")}<br>
+ <b>추천 세제·재료</b> : ${escapeHTML(d.recommendedDetergent||"")}<br>
+ <b>예상 시간</b> : ${escapeHTML(d.estimatedTime||"")}
+ </div>
+
+ <h3>🧼 얼룩 제거 방법</h3>
+ <ol>${steps}</ol>
+
+ <h3>⚠️ 주의사항</h3>
+ <ul>${warnings}</ul>
+
+ <h3>💡 전문가 팁</h3>
+ <p>${escapeHTML(d.proTip||"")}</p>
+
+ <button class="secondary" onclick="saveRecord('${encodeURIComponent(d.identifiedStain||"얼룩 분석")}')">📋 세탁 기록에 저장</button>
+
+ <p class="notice">AI 분석은 참고용이에요. 고가 의류나 변색 우려가 있는 옷은 눈에 띄지 않는 곳에 먼저 테스트하세요.</p>
+ `;
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+// 소재별 세탁
+const fabricData={
+ "면":"비교적 튼튼한 소재예요. 색상별로 분리하고 세탁 라벨에 맞는 온도로 세탁하세요. 건조기 사용 전 라벨을 확인하세요.",
+ "폴리에스터":"미지근하거나 찬물로 세탁하고 중성세제를 사용하는 것이 좋아요. 높은 열은 피하고 뒤집어서 세탁하면 보풀과 마찰을 줄일 수 있어요.",
+ "울":"찬물과 울 전용 중성세제를 사용하세요. 비틀어 짜지 말고 수건으로 물기를 제거한 뒤 평평하게 말려 주세요.",
+ "실크":"가능하면 전문 세탁을 권장해요. 물세탁 가능한 제품은 찬물과 실크 전용 세제를 사용하고 세게 비비지 마세요.",
+ "니트":"세탁망에 넣어 약한 코스로 세탁하거나 손세탁하세요. 옷걸이에 걸면 늘어날 수 있으므로 평평하게 말려 주세요.",
+ "데님":"뒤집어서 단독 또는 비슷한 색상끼리 찬물 세탁하세요. 잦은 세탁과 강한 탈수는 색 빠짐을 유발할 수 있어요.",
+ "가죽":"일반 물세탁을 피하고 가죽 전용 클리너를 사용하세요. 오염이 심하면 전문 세탁을 권장해요."
+};
+
+function fabricAdvice(){
+ const f=document.getElementById("fabricChoice").value;
+ const r=document.getElementById("fabricResult");
+ if(!f){alert("소재를 선택해 주세요.");return;}
+ r.classList.remove("hidden");
+ r.innerHTML=`<h3>${f} 세탁 방법</h3><p>${fabricData[f]}</p><p>※ 실제 의류에 부착된 세탁 라벨을 우선 확인하세요.</p>`;
+}
+
+// 세탁물 분류
+function sortAdvice(){
+ const color=document.getElementById("colorChoice").value;
+ const kind=document.getElementById("kindChoice").value;
+ let advice="";
+ if(color==="흰색")advice="흰색 의류는 흰색끼리 모아 세탁하세요. 색이 있는 옷과 섞이면 이염될 수 있어요.";
+ if(color==="밝은 색")advice="밝은 색 의류끼리 분리하고 진한 색 의류와 함께 세탁하지 않는 것이 좋아요.";
+ if(color==="진한 색"||color==="검은색")advice="진한 색과 검은색 의류는 뒤집어서 비슷한 색상끼리 찬물 세탁하세요.";
+ const kinds={
+  "일반 의류":"소재와 색상을 확인한 뒤 비슷한 옷끼리 세탁하세요.",
+  "수건":"수건은 다른 의류와 분리해 세탁하고 섬유유연제를 과하게 사용하지 마세요.",
+  "속옷":"속옷은 세탁망에 넣고 약한 코스로 세탁하는 것이 좋아요.",
+  "청바지":"청바지는 뒤집어 단독 또는 어두운 색 의류와 세탁하세요.",
+  "침구류":"침구는 세탁기 용량을 확인하고 충분한 공간을 두고 세탁하세요.",
+  "니트":"니트는 세탁망에 넣고 약한 코스로 세탁하거나 손세탁하세요."
+ };
+ const r=document.getElementById("sortResult");
+ r.classList.remove("hidden");
+ r.innerHTML=`<h3>추천 분류 방법</h3><p>${advice}</p><p>${kinds[kind]}</p>`;
+}
+
+// 세탁 기호
+const symbolData={
+ wash:"물세탁이 가능한 기호예요. 물통 안의 숫자나 선의 개수에 따라 온도와 세탁 강도가 달라져요.",
+ noWash:"물세탁을 하면 안 되는 의류예요. 제품 라벨의 다른 관리 방법을 확인하세요.",
+ "30":"30도 이하의 물로 세탁하라는 뜻이에요. 색상과 소재에 맞게 세탁하세요.",
+ hand:"손세탁을 권장하는 기호예요. 세게 비비거나 비틀어 짜지 마세요.",
+ bleach:"표백 가능 여부와 표백제 종류를 세부 기호로 확인해야 해요.",
+ noBleach:"표백제를 사용하면 안 돼요. 특히 염소계 표백제 사용을 피하세요.",
+ dry:"건조 방법을 나타내는 기호예요. 네모 안의 모양에 따라 자연 건조 또는 기계 건조 방법이 달라져요.",
+ iron:"다림질이 가능한 기호예요. 다리미 안의 점 개수에 따라 온도가 달라져요.",
+ noIron:"다림질을 하면 안 되는 의류예요.",
+ dryclean:"전문 드라이클리닝이 필요한 의류일 수 있어요. 원 안의 문자에 따라 세부 방법이 달라져요."
+};
+
+function labelAdvice(){
+ const v=document.getElementById("symbolChoice").value;
+ const r=document.getElementById("symbolResult");
+ r.classList.remove("hidden");
+ r.innerHTML=`<h3>기호 해석</h3><p>${symbolData[v]}</p>`;
+}
+
+// 세탁 기록 날짜 기본값
+document.getElementById("recordDate").value=new Date().toLocaleDateString("en-CA");
+
+// 직접 입력한 세탁 기록 저장
+function addManualRecord(){
+ const date=document.getElementById("recordDate").value;
+ const item=document.getElementById("recordItem").value.trim();
+ const method=document.getElementById("recordMethod").value;
+ const memo=document.getElementById("recordMemo").value.trim();
+ if(!date||!item||!method){alert("날짜, 세탁물, 세탁 방법을 입력해 주세요.");return;}
+ const records=JSON.parse(localStorage.getItem("laundrySOSRecords")||"[]");
+ records.unshift({text:item,date:date,method:method,memo:memo});
+ localStorage.setItem("laundrySOSRecords",JSON.stringify(records));
+ document.getElementById("recordItem").value="";
+ document.getElementById("recordMethod").value="";
+ document.getElementById("recordMemo").value="";
+ alert("세탁 기록을 저장했어요!");
+ showRecords();
+}
+
+// AI 얼룩 분석 결과도 기록에 저장
+function saveRecord(text){
+ const records=JSON.parse(localStorage.getItem("laundrySOSRecords")||"[]");
+ records.unshift({
+  text:decodeURIComponent(text),
+  date:new Date().toLocaleDateString("ko-KR"),
+  method:"AI 얼룩 분석",
+  memo:"AI 얼룩 분석 결과 저장"
+ });
+ localStorage.setItem("laundrySOSRecords",JSON.stringify(records));
+ alert("세탁 기록에 저장했어요!");
+}
+
+// 저장된 기록 불러오기
+function showRecords(){
+ const records=JSON.parse(localStorage.getItem("laundrySOSRecords")||"[]");
+ const el=document.getElementById("records");
+ if(!records.length){el.innerHTML="<p>아직 저장된 세탁 기록이 없어요.</p>";return;}
+ el.innerHTML=records.map((r,i)=>`
+  <div class="item">
+   <strong>${escapeHTML(r.text)}</strong><br>
+   <small>📅 ${escapeHTML(r.date)}</small><br>
+   <small>🧺 ${escapeHTML(r.method||"")}</small>
+   ${r.memo?`<p>${escapeHTML(r.memo)}</p>`:""}
+   <button class="secondary" onclick="deleteRecord(${i})">삭제</button>
+  </div>
+ `).join("");
+}
+
+// 개별 기록 삭제
+function deleteRecord(index){
+ const records=JSON.parse(localStorage.getItem("laundrySOSRecords")||"[]");
+ records.splice(index,1);
+ localStorage.setItem("laundrySOSRecords",JSON.stringify(records));
+ showRecords();
+}
+
+// 전체 기록 삭제
+function clearRecords(){
+ if(confirm("세탁 기록을 모두 삭제할까요?")){
+  localStorage.removeItem("laundrySOSRecords");
+  showRecords();
+ }
+}
+
+// AI 세탁 상담
+async function chatAdvice(){
+ const q=document.getElementById("chatQuestion").value.trim();
+ const r=document.getElementById("chatResult");
+ const btn=document.getElementById("chatBtn");
+
+ if(!q){
+  alert("세탁 고민을 입력해 주세요.");
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="상담 중...";
+ r.classList.remove("hidden");
+ r.innerHTML="🤖 AI가 세탁 고민을 분석하고 있어요...";
+
+ try{
+  const response=await fetch(CHAT_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({question:q})
+  });
+
+  const data=await readServerResponse(response);
+
+  if(!data.answer){
+   throw new Error("서버에서 답변을 받지 못했습니다. 응답 데이터에 answer 항목이 있는지 확인해 주세요.");
+  }
+
+  r.innerHTML=`
+   <h3>💬 AI 세탁 상담 결과</h3>
+   <p>${escapeHTML(data.answer).replace(/\n/g,"<br>")}</p>
+  `;
+
+ }catch(error){
+  r.innerHTML=`
+   <h3>⚠️ 상담 오류</h3>
+   <p>${escapeHTML(error.message)}</p>
+   <p class="notice">서버가 실행 중인지, 상담 API 경로가 등록되어 있는지 확인해 주세요.</p>
+  `;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="상담하기";
+ }
+}
+</script>
+</body>
+</html>
